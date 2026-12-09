@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thank you for the report. For a security problem, do not use this form: see SECURITY.md.
+    - type: input
+      id: version
+      attributes:
+          label: Package version
+          description: The version of this package (or of the CLI, `sculdoc --version`).
+          placeholder: 0.4.0
+      validations:
+          required: true
+    - type: input
+      id: runtime
+      attributes:
+          label: Runtime and operating system
+          placeholder: Node.js 22, Python 3.13, Java 21, .NET 8, PHP 8.4, Go 1.24… on Ubuntu 24.04
+      validations:
+          required: true
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened
+          description: What you did, what you expected, and what happened instead.
+      validations:
+          required: true
+    - type: textarea
+      id: reproduction
+      attributes:
+          label: Minimal reproduction
+          description: The smallest code or command that shows the problem. Never paste an API key.
+          render: text
+      validations:
+          required: true
+    - type: input
+      id: request-id
+      attributes:
+          label: Request id
+          description: For an error returned by the API, its `requestId` (in the error object and the logs).
+    - type: textarea
+      id: logs
+      attributes:
+          label: Error message or logs
+          render: text

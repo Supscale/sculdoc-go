@@ -1,0 +1,9 @@
+# No blank issue: a bug report goes through the form; questions and vulnerabilities go elsewhere
+blank_issues_enabled: false
+contact_links:
+    - name: Documentation
+      url: https://sculdoc.com/en/docs
+      about: Guides, API reference and examples of every client.
+    - name: Support
+      url: https://sculdoc.com/en/docs/integration
+      about: Questions about an integration, or write to contact@supscale.com. A vulnerability goes to security@supscale.com (SECURITY.md), never to an issue.
