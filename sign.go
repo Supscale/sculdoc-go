@@ -48,6 +48,10 @@ type (
 	// SignFieldsUpdate is the fields of a draft placed by hand ([SignService.SetFields]): rectangles in points from the
 	// bottom left of the page, or fields of the PDF by name, which replace all its fields.
 	SignFieldsUpdate = model.SignFieldsUpdate
+	// SignEnvelopeUpdate is the terms of a draft changed before it is sent ([SignService.Update]).
+	SignEnvelopeUpdate = model.SignEnvelopeUpdate
+	// SignRecipientUpdate is a recipient of a changed draft: Id keeps one of its recipients with its fields.
+	SignRecipientUpdate = model.SignRecipientUpdate
 )
 
 // States of an envelope ([SignListQuery.Status]).
@@ -64,6 +68,7 @@ const (
 const (
 	SignDocumentFinal    = "final"    // sealed, evidence file attached, once the envelope is completed
 	SignDocumentPrepared = "prepared" // the document the recipients sign: page of signatures added, anchors masked
+	SignDocumentCurrent  = "current"  // the document as it stands, with the signatures applied so far
 	SignDocumentOriginal = "original" // the PDF as it was given
 )
 
@@ -274,6 +279,12 @@ func (s *SignService) Send(ctx context.Context, id string) (*SignEnvelope, error
 	return callJSON[SignEnvelope](ctx, s.c, http.MethodPost, envelopePath(id, "/send"), nil)
 }
 
+// Update changes a draft before it is sent: its terms and, when given, the whole list of its recipients (a recipient
+// kept by its Id keeps its fields). A sent envelope never changes (409 sign.not_draft).
+func (s *SignService) Update(ctx context.Context, id string, body SignEnvelopeUpdate) (*SignEnvelopePlaced, error) {
+	return callJSON[SignEnvelopePlaced](ctx, s.c, http.MethodPatch, envelopePath(id, ""), body)
+}
+
 // SetFields places the fields of a draft; they replace all its fields.
 func (s *SignService) SetFields(ctx context.Context, id string, body SignFieldsUpdate) (*SignEnvelopePlaced, error) {
 	return callJSON[SignEnvelopePlaced](ctx, s.c, http.MethodPut, envelopePath(id, "/fields"), body)
@@ -347,7 +358,7 @@ func (s *SignService) Delete(ctx context.Context, id string) error {
 }
 
 // Document returns a PDF of an envelope: [SignDocumentFinal] (the default when version is empty),
-// [SignDocumentPrepared] or [SignDocumentOriginal].
+// [SignDocumentCurrent], [SignDocumentPrepared] or [SignDocumentOriginal].
 func (s *SignService) Document(ctx context.Context, id, version string) ([]byte, error) {
 	if version == "" {
 		version = SignDocumentFinal

@@ -13,7 +13,7 @@ import (
 )
 
 // Version of this client, sent in the User-Agent header.
-const Version = "0.4.0"
+const Version = "0.5.0"
 
 // Client is a client of the Sculdoc API, authenticated with an API key of the organization. It is safe for concurrent
 // use.

@@ -138,6 +138,7 @@ func TestSignRoutes(t *testing.T) {
 		"POST /v1/sign/envelopes/env_1/duplicate":                    jsonAnswer(http.StatusCreated, envelope("draft")),
 		"GET /v1/sign/envelopes":                                     jsonAnswer(http.StatusOK, map[string]any{"items": []any{sent}, "nextCursor": nil}),
 		"PUT /v1/sign/envelopes/env_1/fields":                        jsonAnswer(http.StatusOK, envelope("draft")),
+		"PATCH /v1/sign/envelopes/env_1":                             jsonAnswer(http.StatusOK, envelope("draft")),
 		"DELETE /v1/sign/envelopes/env_1":                            func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) },
 		"GET /v1/sign/envelopes/env_1/recipients/rcp_1/appearance":   func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("\x89PNG")) },
 		"GET /v1/sign/envelopes/env_1/pages/0":                       func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("\x89PNG")) },
@@ -204,6 +205,13 @@ func TestSignRoutes(t *testing.T) {
 	}
 	if got, _ := json.Marshal(api.last().body); string(got) != `{"fields":[{"box":[50,50,250,110],"page":0,"recipient":"client"}]}` {
 		t.Fatalf("fields body %s", got)
+	}
+	changes := sculdoc.SignEnvelopeUpdate{Title: model.PtrString("Devis v2"), Recipients: []model.SignRecipientUpdate{{Id: model.PtrString("rcp_1"), Name: "Ada", Email: "ada@example.com"}}}
+	if _, err := client.Sign.Update(ctx, "env_1", changes); err != nil || api.last().method != http.MethodPatch {
+		t.Fatalf("update: %v", err)
+	}
+	if got, _ := json.Marshal(api.last().body); string(got) != `{"recipients":[{"email":"ada@example.com","id":"rcp_1","name":"Ada"}],"title":"Devis v2"}` {
+		t.Fatalf("update body %s", got)
 	}
 	if err := client.Sign.Delete(ctx, "env_1"); err != nil || api.last().method != http.MethodDelete {
 		t.Fatalf("delete: %v", err)
