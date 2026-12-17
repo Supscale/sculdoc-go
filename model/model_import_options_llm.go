@@ -20,6 +20,7 @@ var _ MappedNullable = &ImportOptionsLlm{}
 
 // ImportOptionsLlm struct for ImportOptionsLlm
 type ImportOptionsLlm struct {
+	// The model of the organization when the import was asked (`opus`: with its own provider)
 	Model                string `json:"model"`
 	AdditionalProperties map[string]interface{}
 }

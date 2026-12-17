@@ -29,8 +29,10 @@ type SignVerifiedSignature struct {
 	Trusted bool `json:"trusted"`
 	// What changed after this signature is permitted (signatures, validation data)
 	Permitted bool `json:"permitted"`
-	// `recipient`: a signature of a recipient, by a certificate of the Sculdoc Sign authority; `seal`: a seal of the platform (or another trusted signature); `timestamp`: a document timestamp; `other`: a signature we do not vouch for
-	Kind           string                                   `json:"kind"`
+	// `recipient`: a signature of a recipient, by a certificate of the Sculdoc Sign authority, or by the seal of the platform in their name on a revision we recorded for them; `seal`: a seal of the platform (or another trusted signature); `timestamp`: a document timestamp; `other`: a signature we do not vouch for
+	Kind string `json:"kind"`
+	// For a signature of a recipient: `recipient`, a certificate issued to them by the Sculdoc Sign authority (Advanced level, and every level of the envelopes sent before policy 1.2); `platform`, the certificate of the seal of the platform, applied in their name (Simple and Simple reinforced since policy 1.2). Null for the other kinds
+	SignedWith     NullableString                           `json:"signedWith"`
 	Field          string                                   `json:"field"`
 	Name           NullableString                           `json:"name"`
 	Email          NullableString                           `json:"email"`
@@ -51,13 +53,14 @@ type _SignVerifiedSignature SignVerifiedSignature
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSignVerifiedSignature(intact bool, valid bool, trusted bool, permitted bool, kind string, field string, name NullableString, email NullableString, timestamp NullableTime, role NullableString, level NullableString, identification NullableString, envelopeId NullableString, certificate NullableSignVerifiedSignatureCertificate, recorded bool) *SignVerifiedSignature {
+func NewSignVerifiedSignature(intact bool, valid bool, trusted bool, permitted bool, kind string, signedWith NullableString, field string, name NullableString, email NullableString, timestamp NullableTime, role NullableString, level NullableString, identification NullableString, envelopeId NullableString, certificate NullableSignVerifiedSignatureCertificate, recorded bool) *SignVerifiedSignature {
 	this := SignVerifiedSignature{}
 	this.Intact = intact
 	this.Valid = valid
 	this.Trusted = trusted
 	this.Permitted = permitted
 	this.Kind = kind
+	this.SignedWith = signedWith
 	this.Field = field
 	this.Name = name
 	this.Email = email
@@ -197,6 +200,32 @@ func (o *SignVerifiedSignature) GetKindOk() (*string, bool) {
 // SetKind sets field value
 func (o *SignVerifiedSignature) SetKind(v string) {
 	o.Kind = v
+}
+
+// GetSignedWith returns the SignedWith field value
+// If the value is explicit nil, the zero value for string will be returned
+func (o *SignVerifiedSignature) GetSignedWith() string {
+	if o == nil || o.SignedWith.Get() == nil {
+		var ret string
+		return ret
+	}
+
+	return *o.SignedWith.Get()
+}
+
+// GetSignedWithOk returns a tuple with the SignedWith field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SignVerifiedSignature) GetSignedWithOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.SignedWith.Get(), o.SignedWith.IsSet()
+}
+
+// SetSignedWith sets field value
+func (o *SignVerifiedSignature) SetSignedWith(v string) {
+	o.SignedWith.Set(&v)
 }
 
 // GetField returns the Field field value
@@ -470,6 +499,7 @@ func (o SignVerifiedSignature) ToMap() (map[string]interface{}, error) {
 	toSerialize["trusted"] = o.Trusted
 	toSerialize["permitted"] = o.Permitted
 	toSerialize["kind"] = o.Kind
+	toSerialize["signedWith"] = o.SignedWith.Get()
 	toSerialize["field"] = o.Field
 	toSerialize["name"] = o.Name.Get()
 	toSerialize["email"] = o.Email.Get()
@@ -498,6 +528,7 @@ func (o *SignVerifiedSignature) UnmarshalJSON(data []byte) (err error) {
 		"trusted",
 		"permitted",
 		"kind",
+		"signedWith",
 		"field",
 		"name",
 		"email",
@@ -542,6 +573,7 @@ func (o *SignVerifiedSignature) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "trusted")
 		delete(additionalProperties, "permitted")
 		delete(additionalProperties, "kind")
+		delete(additionalProperties, "signedWith")
 		delete(additionalProperties, "field")
 		delete(additionalProperties, "name")
 		delete(additionalProperties, "email")

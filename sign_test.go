@@ -32,7 +32,7 @@ func envelope(status string) map[string]any {
 		"canceledAt": nil, "cancelReason": nil, "recipients": []any{}, "fields": []any{},
 		"placement": map[string]any{
 			"pageSizes": []any{}, "pdfFields": []any{}, "anchors": []any{}, "warnings": []any{}, "hideAnchors": true,
-			"signaturePage": "auto",
+			"signaturePage": "auto", "invisibleSignatures": false,
 		},
 	}
 }

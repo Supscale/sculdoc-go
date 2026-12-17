@@ -15,7 +15,7 @@ import (
 	"fmt"
 )
 
-// SignVerificationKind What Sculdoc checks before the signature: `email_link` (the personal link e-mailed; without it, the sender hands it over: signing URL or tablet), `email_code` (a one-time code e-mailed, entered on the signing page: access to the mailbox), `sms_code` (a one-time code by SMS: possession of the phone, not the identity), `identity` (an identity verification by a provider: refused, 422 `sign.verification_unavailable`, until one is connected)
+// SignVerificationKind What Sculdoc checks before the signature: `email_link` (the personal link e-mailed; without it, the sender hands it over: signing URL or tablet), `email_code` (a one-time code e-mailed, entered on the signing page: access to the mailbox), `sms_code` (a one-time code by SMS: possession of the phone, not the identity), `identity` (an identity verification by a provider, session 106: refused, 422 `sign.verification_unavailable`, where none is connected)
 type SignVerificationKind string
 
 // List of SignVerificationKind

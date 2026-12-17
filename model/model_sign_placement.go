@@ -25,9 +25,11 @@ type SignPlacement struct {
 	PdfFields []SignPlacementPdfFieldsInner `json:"pdfFields"`
 	Anchors   []SignPlacementAnchorsInner   `json:"anchors"`
 	// `sign.anchor_missing`, `sign.anchor_ambiguous`, `sign.anchor_unknown`, `sign.anchor_invalid`, `sign.template_field_unknown`, `sign.fields_superseded`
-	Warnings             []SignPlacementWarningsInner `json:"warnings"`
-	HideAnchors          bool                         `json:"hideAnchors"`
-	SignaturePage        string                       `json:"signaturePage"`
+	Warnings      []SignPlacementWarningsInner `json:"warnings"`
+	HideAnchors   bool                         `json:"hideAnchors"`
+	SignaturePage string                       `json:"signaturePage"`
+	// The document declares PDF/UA (or was rendered in the `accessible` profile): it is signed without visible marks, to keep it accessible; the fields placed are not drawn, the signatures are listed on the page of signatures and in the verification
+	InvisibleSignatures  bool `json:"invisibleSignatures"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -37,7 +39,7 @@ type _SignPlacement SignPlacement
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSignPlacement(pageSizes []SignPlacementPageSizesInner, pdfFields []SignPlacementPdfFieldsInner, anchors []SignPlacementAnchorsInner, warnings []SignPlacementWarningsInner, hideAnchors bool, signaturePage string) *SignPlacement {
+func NewSignPlacement(pageSizes []SignPlacementPageSizesInner, pdfFields []SignPlacementPdfFieldsInner, anchors []SignPlacementAnchorsInner, warnings []SignPlacementWarningsInner, hideAnchors bool, signaturePage string, invisibleSignatures bool) *SignPlacement {
 	this := SignPlacement{}
 	this.PageSizes = pageSizes
 	this.PdfFields = pdfFields
@@ -45,6 +47,7 @@ func NewSignPlacement(pageSizes []SignPlacementPageSizesInner, pdfFields []SignP
 	this.Warnings = warnings
 	this.HideAnchors = hideAnchors
 	this.SignaturePage = signaturePage
+	this.InvisibleSignatures = invisibleSignatures
 	return &this
 }
 
@@ -200,6 +203,30 @@ func (o *SignPlacement) SetSignaturePage(v string) {
 	o.SignaturePage = v
 }
 
+// GetInvisibleSignatures returns the InvisibleSignatures field value
+func (o *SignPlacement) GetInvisibleSignatures() bool {
+	if o == nil {
+		var ret bool
+		return ret
+	}
+
+	return o.InvisibleSignatures
+}
+
+// GetInvisibleSignaturesOk returns a tuple with the InvisibleSignatures field value
+// and a boolean to check if the value has been set.
+func (o *SignPlacement) GetInvisibleSignaturesOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return &o.InvisibleSignatures, true
+}
+
+// SetInvisibleSignatures sets field value
+func (o *SignPlacement) SetInvisibleSignatures(v bool) {
+	o.InvisibleSignatures = v
+}
+
 func (o SignPlacement) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
@@ -216,6 +243,7 @@ func (o SignPlacement) ToMap() (map[string]interface{}, error) {
 	toSerialize["warnings"] = o.Warnings
 	toSerialize["hideAnchors"] = o.HideAnchors
 	toSerialize["signaturePage"] = o.SignaturePage
+	toSerialize["invisibleSignatures"] = o.InvisibleSignatures
 
 	for key, value := range o.AdditionalProperties {
 		toSerialize[key] = value
@@ -235,6 +263,7 @@ func (o *SignPlacement) UnmarshalJSON(data []byte) (err error) {
 		"warnings",
 		"hideAnchors",
 		"signaturePage",
+		"invisibleSignatures",
 	}
 
 	allProperties := make(map[string]interface{})
@@ -270,6 +299,7 @@ func (o *SignPlacement) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "warnings")
 		delete(additionalProperties, "hideAnchors")
 		delete(additionalProperties, "signaturePage")
+		delete(additionalProperties, "invisibleSignatures")
 		o.AdditionalProperties = additionalProperties
 	}
 

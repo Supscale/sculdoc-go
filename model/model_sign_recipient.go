@@ -42,6 +42,7 @@ type SignRecipient struct {
 	Identification NullableString `json:"identification"`
 	// Too many wrong one-time codes: the recipient waits for the sender to unblock them (POST …/otp/unblock)
 	OtpBlocked  bool                             `json:"otpBlocked"`
+	Identity    NullableSignRecipientIdentity    `json:"identity,omitempty"`
 	Attestation NullableSignRecipientAttestation `json:"attestation"`
 	Appearance  NullableSignRecipientAppearance  `json:"appearance"`
 	// When the address was last corrected
@@ -569,6 +570,49 @@ func (o *SignRecipient) SetOtpBlocked(v bool) {
 	o.OtpBlocked = v
 }
 
+// GetIdentity returns the Identity field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *SignRecipient) GetIdentity() SignRecipientIdentity {
+	if o == nil || IsNil(o.Identity.Get()) {
+		var ret SignRecipientIdentity
+		return ret
+	}
+	return *o.Identity.Get()
+}
+
+// GetIdentityOk returns a tuple with the Identity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *SignRecipient) GetIdentityOk() (*SignRecipientIdentity, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.Identity.Get(), o.Identity.IsSet()
+}
+
+// HasIdentity returns a boolean if a field has been set.
+func (o *SignRecipient) HasIdentity() bool {
+	if o != nil && o.Identity.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIdentity gets a reference to the given NullableSignRecipientIdentity and assigns it to the Identity field.
+func (o *SignRecipient) SetIdentity(v SignRecipientIdentity) {
+	o.Identity.Set(&v)
+}
+
+// SetIdentityNil sets the value for Identity to be an explicit nil
+func (o *SignRecipient) SetIdentityNil() {
+	o.Identity.Set(nil)
+}
+
+// UnsetIdentity ensures that no value is present for Identity, not even an explicit nil
+func (o *SignRecipient) UnsetIdentity() {
+	o.Identity.Unset()
+}
+
 // GetAttestation returns the Attestation field value
 // If the value is explicit nil, the zero value for SignRecipientAttestation will be returned
 func (o *SignRecipient) GetAttestation() SignRecipientAttestation {
@@ -702,6 +746,9 @@ func (o SignRecipient) ToMap() (map[string]interface{}, error) {
 	toSerialize["declineReason"] = o.DeclineReason.Get()
 	toSerialize["identification"] = o.Identification.Get()
 	toSerialize["otpBlocked"] = o.OtpBlocked
+	if o.Identity.IsSet() {
+		toSerialize["identity"] = o.Identity.Get()
+	}
 	toSerialize["attestation"] = o.Attestation.Get()
 	toSerialize["appearance"] = o.Appearance.Get()
 	toSerialize["reassignedAt"] = o.ReassignedAt.Get()
@@ -790,6 +837,7 @@ func (o *SignRecipient) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "declineReason")
 		delete(additionalProperties, "identification")
 		delete(additionalProperties, "otpBlocked")
+		delete(additionalProperties, "identity")
 		delete(additionalProperties, "attestation")
 		delete(additionalProperties, "appearance")
 		delete(additionalProperties, "reassignedAt")
